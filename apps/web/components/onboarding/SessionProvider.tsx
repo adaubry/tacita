@@ -3,6 +3,7 @@
 import { onSessionInvalidee, restoreSession, type Session } from "@tacita/client-core";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { enregistrerEffacements } from "../../lib/effacement";
 import { ecrireOnboardingEnCours } from "../../lib/preferences";
 import { etatDe, type EtatSession } from "../../lib/session";
 
@@ -121,6 +122,11 @@ export function SessionProvider({ children, homeserverUrl, indexedDB }: SessionP
     if (etat.phase !== "prete" && etat.phase !== "recuperation-requise") return;
     return onSessionInvalidee(etat.session, () => setEtat({ phase: "hors-session" }));
   }, [etat]);
+
+  const session = "session" in etat ? etat.session : undefined;
+  useEffect(() => {
+    if (session && base) enregistrerEffacements(session, base);
+  }, [session, base]);
 
   const recuperationConfirmee = useCallback(() => {
     if (etat.phase !== "recuperation-requise") return;

@@ -90,6 +90,7 @@ const setPusher = vi.fn(async (pusher: (typeof pushers)[number]) => {
 
 const session = () =>
   asSession({
+      registerWipe: () => {},
     client: {
       getUserId: () => "@bob:t",
       getDeviceId: () => "D1",

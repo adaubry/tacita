@@ -98,6 +98,7 @@ function fausseSession(options: { recuperation?: RecoveryState } = {}) {
   const unlockRecovery = vi.fn(async (_cle: string) => {});
   const logout = vi.fn(async () => {});
   const session = asSession({
+      registerWipe: () => {},
     // `client` est un faux assumé : exiger un vrai `MatrixClient` demanderait 357
     // propriétés.
     client: { getUserId: () => MOI, on: vi.fn(), off: vi.fn() },

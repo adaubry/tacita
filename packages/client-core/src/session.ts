@@ -376,6 +376,37 @@ async function openCredentials(indexedDB: IDBFactory) {
   };
 }
 
+/**
+ * Le nom du magasin crypto d'un appareil. **Une seule définition** : l'ouverture et
+ * l'effacement doivent viser la même base, et le SDK ne prévient pas quand ce n'est pas le
+ * cas — effacer une base absente réussit.
+ */
+const prefixeCrypto = (deviceId: string): string => `matrix-js-sdk-${deviceId}`;
+
+/** Résout dans tous les cas : une base encore ouverte part à la fermeture de sa connexion. */
+const supprimerBase = (indexedDB: IDBFactory, nom: string): Promise<void> =>
+  new Promise((resolve) => {
+    const requete = indexedDB.deleteDatabase(nom);
+    requete.onsuccess = requete.onerror = requete.onblocked = () => resolve();
+  });
+
+/**
+ * Supprime les magasins crypto des appareils que ce navigateur n'utilise plus : ils portent
+ * des clés de messages. `garder` est l'appareil courant, absent quand il n'y en a pas.
+ * Un navigateur sans `databases()` garde les restes, jamais une erreur.
+ */
+async function purgerMagasinsCrypto(indexedDB: IDBFactory, garder?: string): Promise<void> {
+  const bases = (await indexedDB.databases?.().catch(() => [])) ?? [];
+  const courant = garder === undefined ? undefined : `${prefixeCrypto(garder)}::`;
+  await Promise.all(
+    bases
+      .map(({ name }) => name ?? "")
+      .filter((nom) => /^matrix-js-sdk.*::matrix-sdk-crypto/.test(nom))
+      .filter((nom) => courant === undefined || !nom.startsWith(courant))
+      .map((nom) => supprimerBase(indexedDB, nom)),
+  );
+}
+
 /** Le magasin, pas les credentials : `saved.read()`, pas `saved.accessToken`. */
 type CredentialStore = Awaited<ReturnType<typeof openCredentials>>;
 
@@ -544,7 +575,7 @@ async function buildSession(
   // account in the constructor ».
   await client.initRustCrypto({
     useIndexedDB: true,
-    cryptoDatabasePrefix: `matrix-js-sdk-${credentials.deviceId}`,
+    cryptoDatabasePrefix: prefixeCrypto(credentials.deviceId),
   });
   lockSignedDevicesOnly(requireCrypto(client));
 
@@ -959,7 +990,10 @@ async function buildSession(
         }
       }
 
-      await client.clearStores();
+      // Le préfixe est obligatoire : sans lui, le SDK vise son nom par défaut et les clés
+      // de cet appareil restent sur le disque.
+      await client.clearStores({ cryptoDatabasePrefix: prefixeCrypto(credentials.deviceId) });
+      await purgerMagasinsCrypto(config.indexedDB ?? globalThis.indexedDB);
     },
   };
 }
@@ -1014,6 +1048,7 @@ export async function initSession(config: SessionConfig): Promise<Session> {
 
   const saved = await openCredentials(config.indexedDB ?? globalThis.indexedDB);
   await remplacerAppareil(saved, credentials, config.homeserverUrl);
+  await purgerMagasinsCrypto(config.indexedDB ?? globalThis.indexedDB, credentials.deviceId);
   const session = await buildSession(credentials, config, saved, config.motDePasse);
 
   /*
@@ -1134,6 +1169,7 @@ export async function connexionParCle(
 
   const saved = await openCredentials(config.indexedDB ?? globalThis.indexedDB);
   await remplacerAppareil(saved, credentials, config.homeserverUrl);
+  await purgerMagasinsCrypto(config.indexedDB ?? globalThis.indexedDB, credentials.deviceId);
   const session = await buildSession(credentials, config, saved);
 
   /*
@@ -1174,7 +1210,11 @@ export async function restoreSession(
 ): Promise<Session | null> {
   const saved = await openCredentials(config.indexedDB ?? globalThis.indexedDB);
   const credentials = await saved.read();
-  if (!credentials) return null;
+  if (!credentials) {
+    // Personne n'est connecté ici : aucun magasin crypto n'a de raison d'y être.
+    await purgerMagasinsCrypto(config.indexedDB ?? globalThis.indexedDB);
+    return null;
+  }
 
   try {
     const session = await buildSession(credentials, config, saved);

@@ -391,6 +391,42 @@ describe("déconnexion = wipe complet des données locales", () => {
     expect(client.clearStores).toHaveBeenCalledOnce();
   });
 
+  const magasin = (deviceId: string) => `matrix-js-sdk-${deviceId}::matrix-sdk-crypto`;
+  const creer = (nom: string) =>
+    new Promise<void>((resolve) => {
+      const requete = config.indexedDB!.open(nom);
+      requete.onsuccess = () => {
+        requete.result.close();
+        resolve();
+      };
+    });
+  const noms = async () => (await config.indexedDB!.databases()).map(({ name }) => name);
+
+  it("vise le magasin crypto de cet appareil, et ne laisse aucune clé derrière", async () => {
+    const session = await initSession(config);
+    await creer(magasin("DEVICE1"));
+    await creer(magasin("ANCIEN"));
+    await session.logout();
+
+    expect(client.clearStores).toHaveBeenCalledWith({ cryptoDatabasePrefix: "matrix-js-sdk-DEVICE1" });
+    expect((await noms()).filter((nom) => nom?.includes("matrix-sdk-crypto"))).toEqual([]);
+  });
+
+  it("une connexion garde son magasin et retire ceux des appareils précédents", async () => {
+    await creer(magasin("DEVICE1"));
+    await creer(magasin("ANCIEN"));
+    await initSession(config);
+
+    expect(await noms()).toContain(magasin("DEVICE1"));
+    expect(await noms()).not.toContain(magasin("ANCIEN"));
+  });
+
+  it("sans session enregistrée, les restes partent au lancement", async () => {
+    await creer(magasin("ANCIEN"));
+    expect(await restoreSession(config)).toBeNull();
+    expect(await noms()).not.toContain(magasin("ANCIEN"));
+  });
+
   it("l'échec d'un store n'empêche ni les autres ni l'effacement SDK", async () => {
     const session = await initSession(config);
     const wipeOk = vi.fn();
