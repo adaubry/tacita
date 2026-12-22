@@ -6,7 +6,7 @@
   onSessionInvalidee,
   restoreSession,
 } from "./session";
-export { LONGUEUR_MINIMALE_MOT_DE_PASSE } from "./session";
+export { LONGUEUR_MINIMALE_MOT_DE_PASSE, planificateur } from "./session";
 export type {
   Appareil,
   OrderedTimeline,

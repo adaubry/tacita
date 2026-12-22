@@ -141,8 +141,8 @@ importers:
         specifier: ^6.0.0
         version: 6.2.5
       matrix-js-sdk:
-        specifier: 42.0.0
-        version: 42.0.0
+        specifier: 45.4.0
+        version: 45.4.0
       pg:
         specifier: ^8.16.3
         version: 8.22.0
@@ -156,8 +156,8 @@ importers:
         specifier: workspace:*
         version: link:../client-core
       matrix-js-sdk:
-        specifier: 42.0.0
-        version: 42.0.0
+        specifier: 45.4.0
+        version: 45.4.0
       matrix-widget-api:
         specifier: ^1.18.0
         version: 1.18.0
@@ -169,8 +169,8 @@ importers:
   packages/client-core:
     dependencies:
       matrix-js-sdk:
-        specifier: 42.0.0
-        version: 42.0.0
+        specifier: 45.4.0
+        version: 45.4.0
     devDependencies:
       '@types/node':
         specifier: ^22.10.7
@@ -188,8 +188,8 @@ importers:
         specifier: workspace:*
         version: link:../client-core
       matrix-js-sdk:
-        specifier: 42.0.0
-        version: 42.0.0
+        specifier: 45.4.0
+        version: 45.4.0
       mp4box:
         specifier: 2.4.1
         version: 2.4.1(patch_hash=eb57aaa758a3bb6daafe7057f11178ddf4076ca9eef516933a3fe61be2cd1216)
@@ -216,8 +216,8 @@ importers:
         specifier: workspace:*
         version: link:../client-core
       matrix-js-sdk:
-        specifier: 42.0.0
-        version: 42.0.0
+        specifier: 45.4.0
+        version: 45.4.0
     devDependencies:
       '@types/node':
         specifier: ^22.10.7
@@ -229,8 +229,8 @@ importers:
         specifier: workspace:*
         version: link:../client-core
       matrix-js-sdk:
-        specifier: 42.0.0
-        version: 42.0.0
+        specifier: 45.4.0
+        version: 45.4.0
     devDependencies:
       '@types/node':
         specifier: ^22.10.7
@@ -245,8 +245,8 @@ importers:
         specifier: workspace:*
         version: link:../client-core
       matrix-js-sdk:
-        specifier: 42.0.0
-        version: 42.0.0
+        specifier: 45.4.0
+        version: 45.4.0
     devDependencies:
       '@types/node':
         specifier: ^22.10.7
@@ -261,8 +261,8 @@ importers:
         specifier: workspace:*
         version: link:../client-core
       matrix-js-sdk:
-        specifier: 42.0.0
-        version: 42.0.0
+        specifier: 45.4.0
+        version: 45.4.0
     devDependencies:
       '@types/node':
         specifier: ^22.10.7
@@ -295,8 +295,8 @@ packages:
     resolution: {integrity: sha512-Nq8OhGWiZIZGV6hLHoyAKLLcJihP/xFeBMGJoUrxTX2psI8dCifzLhZISFb+VWS3wFMRDmCGw5R+dOySCqPLhw==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/runtime@8.0.0':
-    resolution: {integrity: sha512-sL6cvO2IfkSu/iU+zs2S/w01B7A8V7suXSIKEN4hPFFdZoiPGxrj5pAG0lCaqLWiEIrjKzdznIWuaLcxPR53qw==}
+  '@babel/runtime@8.1.8':
+    resolution: {integrity: sha512-Ic76uDp4SBqEaSlti7RZxkC7ncrBzYlSVU3ZuSvvDqk2VKMjYBvFPuAYVLC8gXcky9Y4EBK6bLye4chPwLIyWQ==}
 
   '@csstools/color-helpers@5.1.0':
     resolution: {integrity: sha512-S11EXWJyy0Mz5SYvRmY8nJYTFFd1LCNV+7cXyAgQtOOuzb4EsgfqDufL+9esx72/eLhsRdGZwaldu/h+E4t4BA==}
@@ -724,8 +724,8 @@ packages:
   '@jridgewell/sourcemap-codec@1.5.5':
     resolution: {integrity: sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og==}
 
-  '@matrix-org/matrix-sdk-crypto-wasm@18.4.0':
-    resolution: {integrity: sha512-osxkU1DQ+05+anGHapjWyvZqdHUb94Id37gy54mCKn1Cq/D7iGT5oEUEhjp4oTnCLo4TOtI6ULJ/LHsapaIptQ==}
+  '@matrix-org/matrix-sdk-crypto-wasm@19.3.1':
+    resolution: {integrity: sha512-642AbUqe8QNccsorXyrylCKIRKQaN70KTEO8Gtgs787Y4ESu40bYNwld6JwTy/yHXEO/b1ErFbziz7naoJ5d3g==}
     engines: {node: '>= 18'}
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
@@ -1222,9 +1222,9 @@ packages:
   concat-map@0.0.1:
     resolution: {integrity: sha512-/Srv4dswyQNBfohGpz9o6Yb3Gz3SrUDqBH5rTuhGR7ahtlbYKnVxw2bCFMRljaA7EXHaXZ8wsHdodFvbkhKmqg==}
 
-  content-type@2.0.0:
-    resolution: {integrity: sha512-j/O/d7GcZCyNl7/hwZAb606rzqkyvaDctLmckbxLzHvFBzTJHuGEdodATcP3yIRoDrLHkIATJuvzbFlp/ki2cQ==}
-    engines: {node: '>=18'}
+  content-type@3.1.1:
+    resolution: {integrity: sha512-GW4qUsfFo59d0HbUibDlWv5wPz+vAAcaTWbKIuKCf0JkC7wWkSyf8f13IpXn5JkeMlB2P8iTSSIjwXljorg2vA==}
+    engines: {node: '>=22'}
 
   cross-spawn@7.0.6:
     resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
@@ -1608,12 +1608,15 @@ packages:
   matrix-events-sdk@0.0.1:
     resolution: {integrity: sha512-1QEOsXO+bhyCroIe2/A5OwaxHvBm7EsSQ46DEDn8RBIfQwN5HWBpFvyWWR4QY0KHPPnnJdI99wgRiAl7Ad5qaA==}
 
-  matrix-js-sdk@42.0.0:
-    resolution: {integrity: sha512-i3SnhdkgnKA7O0iVlaZCo96GGaIZ0FGD93LQ34N2+Hj/kaC7Ffbch7OEkwYA//mYGCKRAMxduBacoy8WscfqVw==}
+  matrix-js-sdk@45.4.0:
+    resolution: {integrity: sha512-gwOHtDC8jMfxj/aHxYXwMhEO8mY7gDsOYrQwf+z7872W6/rMwgHgvsNygA+oFqTkhrKe/8aJWJ49hshScht59w==}
     engines: {node: '>=22.0.0'}
 
   matrix-widget-api@1.18.0:
     resolution: {integrity: sha512-4T2f2koWmx05p1BLcT/9YGGGPSXpPT+PA4Oap/5fjhXsWPxMGJiGL97YpANMYLKsnE1sScYFeuyxIgdc1Qo+Ew==}
+
+  matrix-widget-api@1.20.0:
+    resolution: {integrity: sha512-qwFP37rgns7mPesM5/vvZgknzb+kvyRB5BISv5sCuBxsGMceMr+Kogf7OkjRxBXdMCPBFuf6gIuYRe5S+lpzQw==}
 
   merge-stream@2.0.0:
     resolution: {integrity: sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==}
@@ -1711,8 +1714,8 @@ packages:
     resolution: {integrity: sha512-LaNjtRWUBY++zB5nE/NwcaoMylSPk+S+ZHNB1TzdbMJMny6dynpAGt7X/tl/QYq3TIeE6nxHppbo2LGymrG5Pw==}
     engines: {node: '>=10'}
 
-  p-retry@8.0.0:
-    resolution: {integrity: sha512-kFVqH1HxOHp8LupNsOys7bSV09VYTRLxarH/mokO4Rqhk6wGi70E0jh4VzvVGXfEVNggHoHLAMWsQqHyU1Ey9A==}
+  p-retry@9.0.0:
+    resolution: {integrity: sha512-HuEats8gYn/UUYa5uyveyQGv75mQmwdFtuMgnZlS12dj/7bdnJSO6keaTjgcZUhvkANTj5EO3lACUmV3xmgj0Q==}
     engines: {node: '>=22'}
 
   parent-module@1.0.1:
@@ -1826,6 +1829,10 @@ packages:
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
+
+  re2js@2.12.0:
+    resolution: {integrity: sha512-8S7gr9MkhrcdWTW90sQ/Qr9tpe2yljKXRyLznvrTAjxyz1oa3ZJ21el3Sjiyt9noQ7C9AZnvsKsvACW8WOyGEw==}
+    engines: {node: '>=20.0.0'}
 
   react-dom@19.2.8:
     resolution: {integrity: sha512-rVprimfGBG3DR+Tq0IQG2DT5PxKth1WIGDmj5yPmlzr4YBe7uyE+Du4oVqTDXZSHGGGXRtTJEGSSePyQCMBglQ==}
@@ -2232,7 +2239,7 @@ snapshots:
 
   '@babel/runtime@7.29.7': {}
 
-  '@babel/runtime@8.0.0': {}
+  '@babel/runtime@8.1.8': {}
 
   '@csstools/color-helpers@5.1.0': {}
 
@@ -2520,7 +2527,7 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.5.5': {}
 
-  '@matrix-org/matrix-sdk-crypto-wasm@18.4.0': {}
+  '@matrix-org/matrix-sdk-crypto-wasm@19.3.1': {}
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     optional: true
@@ -2950,7 +2957,7 @@ snapshots:
 
   concat-map@0.0.1: {}
 
-  content-type@2.0.0: {}
+  content-type@3.1.1: {}
 
   cross-spawn@7.0.6:
     dependencies:
@@ -3362,21 +3369,27 @@ snapshots:
 
   matrix-events-sdk@0.0.1: {}
 
-  matrix-js-sdk@42.0.0:
+  matrix-js-sdk@45.4.0:
     dependencies:
-      '@babel/runtime': 8.0.0
-      '@matrix-org/matrix-sdk-crypto-wasm': 18.4.0
+      '@babel/runtime': 8.1.8
+      '@matrix-org/matrix-sdk-crypto-wasm': 19.3.1
       another-json: 0.2.0
       bs58: 6.0.0
-      content-type: 2.0.0
+      content-type: 3.1.1
       loglevel: 1.9.2
       matrix-events-sdk: 0.0.1
-      matrix-widget-api: 1.18.0
-      p-retry: 8.0.0
+      matrix-widget-api: 1.20.0
+      p-retry: 9.0.0
+      re2js: 2.12.0
       sdp-transform: 3.0.0
       unhomoglyph: 1.0.6
 
   matrix-widget-api@1.18.0:
+    dependencies:
+      '@types/events': 3.0.3
+      events: 3.3.0
+
+  matrix-widget-api@1.20.0:
     dependencies:
       '@types/events': 3.0.3
       events: 3.3.0
@@ -3469,7 +3482,7 @@ snapshots:
     dependencies:
       p-limit: 3.1.0
 
-  p-retry@8.0.0:
+  p-retry@9.0.0:
     dependencies:
       is-network-error: 1.3.2
 
@@ -3565,6 +3578,8 @@ snapshots:
       react-is: 17.0.2
 
   punycode@2.3.1: {}
+
+  re2js@2.12.0: {}
 
   react-dom@19.2.8(react@19.2.8):
     dependencies:

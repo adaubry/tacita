@@ -1,3 +1,4 @@
+import { planificateur } from "@tacita/client-core";
 import { asSession } from "@tacita/client-core/testing";
 import { IDBFactory } from "fake-indexeddb";
 import {
@@ -47,6 +48,8 @@ beforeEach(async () => {
     deviceId: "APPAREIL",
     accessToken: "jeton",
     store: new MemoryStore(),
+    // Le même que `client-core` : c'est lui qui laisse les reprises à notre file.
+    scheduler: planificateur(),
     fetchFn: async (url) => {
       const chemin = new URL(String(url)).pathname;
       const envoi = /\/send\/[^/]+\/([^/]+)$/.exec(chemin);

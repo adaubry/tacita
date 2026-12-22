@@ -18,6 +18,7 @@ import {
   createClient,
   HttpApiEvent,
   IndexedDBStore,
+  MatrixScheduler,
   type MatrixClient,
   type MatrixEvent,
 } from "matrix-js-sdk";
@@ -415,6 +416,14 @@ async function remplacerAppareil(
     .catch(() => {});
 }
 
+/**
+ * **Les reprises d'envoi appartiennent à `@tacita/outbox`, pas au SDK.** Depuis la 45,
+ * son planificateur par défaut réessaie aussi les coupures réseau, avec son propre délai :
+ * les deux files se doubleraient, et la nôtre resterait sans nouvelles pendant ce temps.
+ */
+export const planificateur = (): MatrixScheduler =>
+  new MatrixScheduler(MatrixScheduler.RETRY_BACKOFF_RATELIMIT);
+
 function requireCrypto(client: MatrixClient): CryptoApi {
   const crypto = client.getCrypto();
   if (!crypto) {
@@ -503,6 +512,7 @@ async function buildSession(
     userId: credentials.userId,
     deviceId: credentials.deviceId,
     store,
+    scheduler: planificateur(),
     cryptoCallbacks: {
       getSecretStorageKey: async ({ keys }) => {
         // Rien à rendre tant qu'aucune clé n'a été générée dans cette session : le
