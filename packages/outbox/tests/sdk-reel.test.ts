@@ -66,6 +66,7 @@ beforeEach(async () => {
       // La garde de chiffrement de la file n'est pas le sujet ici ; le SDK, lui, n'a
       // pas d'état de chiffrement pour ce salon et envoie tel quel.
       isEncrypted: async () => true,
+      identitesChangees: async () => [],
       registerWipe: () => {},
     }),
     { indexedDB: new IDBFactory() },

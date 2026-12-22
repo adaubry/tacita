@@ -10,7 +10,7 @@
 "use client";
 
 import type { ReactionTally } from "@tacita/messaging";
-import { NOT_ENCRYPTED } from "@tacita/outbox";
+import { IDENTITY_CHANGED, NOT_ENCRYPTED } from "@tacita/outbox";
 import type { ReceiptStatus } from "@tacita/receipts";
 
 import { heure } from "../../lib/dates";
@@ -151,12 +151,15 @@ function EtatEnvoi({
       </Text>
     );
 
-  const bloque = message.errcode === NOT_ENCRYPTED;
+  const identite = message.errcode === IDENTITY_CHANGED;
+  const bloque = message.errcode === NOT_ENCRYPTED || identite;
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "var(--spacing-2)" }}>
       <Text type="supporting" color="secondary">
-        {bloque
+        {identite
+          ? "Non envoyé : la clé de sécurité d'un membre a changé."
+          : bloque
           ? "Non envoyé : ce salon n'est pas chiffré."
           : "Non envoyé. Vérifiez votre connexion."}
       </Text>

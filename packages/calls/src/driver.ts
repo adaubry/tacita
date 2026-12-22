@@ -107,7 +107,10 @@ export class CallWidgetDriver extends WidgetDriver {
 
     // Le SDK chiffre pour une liste d'appareils et *une* charge : le widget en envoie une
     // par appareil (clés de média distinctes), donc un appel par destinataire.
+    // Les clés d'un appel ne partent pas vers une identité changée et non confirmée.
+    const changees = new Set(await this.session.identitesChangees(this.roomId));
     for (const [userId, devices] of Object.entries(contentMap)) {
+      if (changees.has(userId)) continue;
       for (const [deviceId, payload] of Object.entries(devices)) {
         await this.session.client.encryptAndSendToDevice(
           eventType,

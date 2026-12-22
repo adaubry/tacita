@@ -53,6 +53,7 @@ import {
 } from "@tacita/media-pipeline";
 import { useOutbox } from "./OutboxProvider";
 import { createReceipts, type Receipts, type ReceiptStatus } from "@tacita/receipts";
+import { IDENTITY_CHANGED } from "@tacita/outbox";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -75,6 +76,7 @@ import { mediaDe, tailleLisible, type Media } from "../media/media";
 import { useMediaActions } from "../media/useMediaActions";
 import { useSession } from "../onboarding/SessionProvider";
 import { Composer } from "./Composer";
+import { BandeauIdentite } from "./BandeauIdentite";
 import { ConversationStarter } from "./ConversationStarter";
 import { HoldMenu } from "./HoldMenu";
 import { Timeline } from "./Timeline";
@@ -614,6 +616,21 @@ export function Conversation({ roomId }: { roomId: string }) {
 
         {/* « appel en cours — rejoindre », dans le salon concerné. */}
         <BandeauAppel roomId={roomId} />
+
+        {session && (
+          <BandeauIdentite
+            session={session}
+            roomId={roomId}
+            version={version}
+            nomDe={nomDe}
+            onConfirmee={() => {
+              // Ce qui attendait la confirmation repart, dans l'ordre de la file.
+              for (const entree of outbox?.pending(roomId) ?? []) {
+                if (entree.errcode === IDENTITY_CHANGED) void outbox?.retry(entree.txnId);
+              }
+            }}
+          />
+        )}
 
         {/*
          * **Un tap bref sur la conversation range le clavier.** iOS ne le fait pas : un

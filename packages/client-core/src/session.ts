@@ -27,6 +27,7 @@ import {
 // ponytail: casse si le SDK réorganise ses chemins ; repasser à la racine le jour où
 // elle réexporte crypto-api.
 import {
+  CryptoEvent,
   decodeRecoveryKey,
   deriveRecoveryKeyFromPassphrase,
   encodeRecoveryKey,
@@ -285,6 +286,16 @@ export interface Session {
    * serait.
    */
   identityResetOf(userId: string): Promise<boolean>;
+  /**
+   * Les membres d'un salon (présents ou invités) dont l'identité a changé sans avoir été
+   * confirmée. **C'est la garde d'envoi** : le SDK signale ce changement mais ne bloque
+   * que pour un utilisateur *vérifié*, et ce produit n'a pas d'écran de vérification.
+   *
+   * Lève si le magasin crypto ne répond pas : « je ne sais pas » n'est pas « inchangé ».
+   */
+  identitesChangees(roomId: string): Promise<string[]>;
+  /** Prévient quand l'identité d'un utilisateur a pu changer. Rend le désabonnement. */
+  surChangementIdentite(rappel: () => void): () => void;
   /**
    * / D-08 — la confirmation explicite que l'exigence demande à l'UI, rendue
    * effective : elle épingle la nouvelle identité de cet utilisateur comme authentique,
@@ -863,18 +874,32 @@ async function buildSession(
         const statut = await requireCrypto(client).getUserVerificationStatus(userId);
         return statut.needsUserApproval;
       } catch {
-        // Prédicat, comme `isEncrypted` : il ne remonte jamais d'exception à l'UI.
-        //
-        // Le repli est `false` — permissif — et c'est délibéré : **la protection ne
-        // dépend pas de ce prédicat**. Si l'identité a réellement changé,
-        // `OnlySignedDevicesIsolationMode` fait lever le chiffrement au moment de
-        // l'envoi, que l'UI ait affiché son dialogue ou non. Ce membre sert à
-        // *expliquer* le blocage, pas à le produire.
-        //
-        // Replier sur `true` bloquerait tout envoi vers cet utilisateur à la moindre
-        // panne passagère du crypto — un déni de service pour un gain nul.
+        // Prédicat d'affichage : il ne remonte jamais d'exception à l'UI. La protection
+        // n'en dépend pas — la garde d'envoi est `identitesChangees`, qui, elle, lève.
         return false;
       }
+    },
+
+    async identitesChangees(roomId) {
+      const crypto = requireCrypto(client);
+      const moi = client.getUserId();
+      const membres = (client.getRoom(roomId)?.getMembers() ?? []).filter(
+        ({ userId, membership }) =>
+          userId !== moi && (membership === "join" || membership === "invite"),
+      );
+      const statuts = await Promise.all(
+        membres.map(async ({ userId }) => ({
+          userId,
+          change: (await crypto.getUserVerificationStatus(userId)).needsUserApproval,
+        })),
+      );
+      return statuts.filter(({ change }) => change).map(({ userId }) => userId);
+    },
+
+    surChangementIdentite(rappel) {
+      const ecouter = (): void => rappel();
+      client.on(CryptoEvent.UserTrustStatusChanged, ecouter);
+      return () => void client.off(CryptoEvent.UserTrustStatusChanged, ecouter);
     },
 
     confirmIdentityOf(userId) {
