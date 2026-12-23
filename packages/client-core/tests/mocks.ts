@@ -26,7 +26,11 @@ export const IndexedDBStore = vi.fn((opts: unknown) => ({
   startup: vi.fn(async () => {}),
 }));
 
-export const sdkModule = () => ({ createClient, IndexedDBStore });
+export class MatrixScheduler {
+  static RETRY_BACKOFF_RATELIMIT = (): number => -1;
+}
+
+export const sdkModule = () => ({ createClient, IndexedDBStore, MatrixScheduler });
 
 function makeCrypto() {
   return {

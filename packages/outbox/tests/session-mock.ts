@@ -50,6 +50,8 @@ export function fakeSession(indexedDB: IDBFactory = new IDBFactory()) {
     // chiffré par défaut : la plupart des tests n'ont rien à dire
     // là-dessus, un salon non chiffré est le cas exceptionnel à poser exprès.
     isEncrypted: vi.fn(async (_roomId: string) => true),
+    // Aucune identité changée par défaut.
+    identitesChangees: vi.fn(async (_roomId: string): Promise<string[]> => []),
     registerWipe: vi.fn((name: string, wipe: () => Promise<void> | void) => {
       wipes.set(name, wipe);
     }),

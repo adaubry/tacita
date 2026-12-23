@@ -49,6 +49,10 @@ async function send(
   txnId?: string,
 ): Promise<ISendEventResponse> {
   await assertEncrypted(session, roomId);
+  // Même garde que la file d'envoi : une modification est chiffrée et ne passe pas par elle.
+  if (type === EventType.RoomMessage && (await session.identitesChangees(roomId)).length > 0) {
+    throw new Error("identité d'un membre changée et non confirmée : envoi refusé");
+  }
   return session.client.sendEvent(roomId, type as never, content as never, txnId);
 }
 

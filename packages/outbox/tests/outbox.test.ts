@@ -260,3 +260,31 @@ describe("les entrées portent de quoi fusionner avec la timeline", () => {
     expect(listener).not.toHaveBeenCalled();
   });
 });
+
+describe("rien ne part tant qu'une identité changée n'est pas confirmée", () => {
+  it("l'entrée est retenue avec son code, puis part une fois l'identité confirmée", async () => {
+    ctx.session.identitesChangees = vi.fn(async () => ["@bob:tacita.test"]);
+    await outbox.enqueue(ROOM, message("un"), "t1");
+    await outbox.flush();
+    expect(ctx.client.sendEvent).not.toHaveBeenCalled();
+    expect(outbox.pending(ROOM)[0]).toMatchObject({
+      status: "failed",
+      errcode: "TACITA_IDENTITY_CHANGED",
+    });
+
+    ctx.session.identitesChangees = vi.fn(async () => []);
+    await outbox.retry("t1");
+    expect(ctx.client.sendEvent).toHaveBeenCalledOnce();
+    expect(outbox.pending(ROOM)).toEqual([]);
+  });
+
+  it("un magasin crypto muet n'autorise pas l'envoi : l'entrée attend", async () => {
+    ctx.session.identitesChangees = vi.fn(async () => {
+      throw new Error("crypto pas prête");
+    });
+    await outbox.enqueue(ROOM, message("un"), "t1");
+    await outbox.flush();
+    expect(ctx.client.sendEvent).not.toHaveBeenCalled();
+    expect(outbox.pending(ROOM)[0]?.status).toBe("queued");
+  });
+});

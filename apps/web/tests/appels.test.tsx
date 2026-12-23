@@ -110,6 +110,7 @@ beforeEach(() => {
   decouvrir.mockResolvedValue({ type: "livekit", livekit_service_url: "https://sfu.test" });
   restoreSession.mockResolvedValue(
     asSession({
+      identitesChangees: async () => [],
       client: {
         getUserId: () => "@bob:t",
         getDeviceId: () => "D1",

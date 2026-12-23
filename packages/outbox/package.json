@@ -7,7 +7,7 @@
   },
   "dependencies": {
     "@tacita/client-core": "workspace:*",
-    "matrix-js-sdk": "42.0.0"
+    "matrix-js-sdk": "45.4.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.7",

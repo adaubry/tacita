@@ -41,6 +41,8 @@ export function asSession(mock: { client: unknown } & Partial<Omit<Session, "cli
     appareils: absent("appareils"),
     revoquerAppareils: absent("revoquerAppareils"),
     identityResetOf: absent("identityResetOf"),
+    identitesChangees: absent("identitesChangees"),
+    surChangementIdentite: absent("surChangementIdentite"),
     confirmIdentityOf: absent("confirmIdentityOf"),
     registerWipe: absent("registerWipe"),
     logout: absent("logout"),

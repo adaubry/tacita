@@ -25,6 +25,9 @@ import { Placeholder } from "../foundation/Placeholder";
 import { Button, Text } from "../foundation/primitives";
 import { useSession } from "../onboarding/SessionProvider";
 
+/** Appeler enverrait nos clés d'appel à une identité que personne n'a confirmée. */
+export class IdentiteChangee extends Error {}
+
 /**
  * la cause, en clair. Les trois `reason` n'appellent pas le même geste :
  * l'une se retente, les deux autres se règlent côté déploiement. Un « appel impossible »
@@ -32,6 +35,9 @@ import { useSession } from "../onboarding/SessionProvider";
  * panne réseau passagère.
  */
 export function messageFocusManquant(cause: unknown): string {
+  if (cause instanceof IdentiteChangee) {
+    return "La clé de sécurité d'un membre a changé. Ouvrez la conversation pour la vérifier avant d'appeler.";
+  }
   if (!(cause instanceof RtcFociMissingError)) {
     return "L'appel n'a pas pu démarrer. Réessayez dans un instant.";
   }
@@ -98,7 +104,13 @@ export function EcranAppel({ roomId, video }: EcranAppelProps) {
     let annule = false;
     let detacher: (() => void) | undefined;
 
-    void discoverFocus(HOMESERVER).then(
+    const verifier = async () => {
+      const changees = await session.identitesChangees(roomId);
+      if (changees.length > 0) throw new IdentiteChangee();
+      return discoverFocus(HOMESERVER);
+    };
+
+    void verifier().then(
       () => {
         if (annule || !cadre.current) return;
         detacher = attachCallWidget(

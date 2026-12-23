@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "@tacita/client-core": "workspace:*",
-    "matrix-js-sdk": "42.0.0",
+    "matrix-js-sdk": "45.4.0",
     "mp4box": "2.4.1"
   },
   "devDependencies": {

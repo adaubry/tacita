@@ -33,6 +33,12 @@ const EVENT_TYPE = "m.room.message";
  */
 export const NOT_ENCRYPTED = "TACITA_NOT_ENCRYPTED";
 
+/**
+ * L'identité de chiffrement d'un membre a changé et personne ne l'a confirmée. Attendre
+ * n'y change rien : c'est à l'utilisateur de confirmer, puis l'entrée se renvoie.
+ */
+export const IDENTITY_CHANGED = "TACITA_IDENTITY_CHANGED";
+
 export const BASE_BACKOFF_MS = 1_000;
 export const MAX_BACKOFF_MS = 60_000;
 
@@ -271,6 +277,18 @@ export async function createOutbox(
         entry = { ...entry, content, televersements: reste };
         await save(entry);
         mark({ ...entry, status: "sending" });
+      }
+
+      // Après les téléversements, au plus près de l'envoi. Une erreur ici tombe dans le
+      // `catch` et se réessaie : on n'envoie pas tant qu'on ne sait pas.
+      if ((await session.identitesChangees(entry.roomId)).length > 0) {
+        await save({
+          ...entry,
+          status: "failed",
+          attempts: entry.attempts + 1,
+          errcode: IDENTITY_CHANGED,
+        });
+        return false;
       }
 
       // Une reprise passe par l'écho que le SDK a gardé : c'est le chemin qu'il prévoit

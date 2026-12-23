@@ -105,7 +105,7 @@ beforeEach(() => {
   fake = fakeSession();
   // Ce paquet ne lit que `client`. `asSession` fournit le reste du contrat en
   // levées nommées : un membre ajouté à `Session` ne manque plus en silence.
-  session = asSession({ client: fake.client });
+  session = asSession({ client: fake.client, identitesChangees: async () => [] });
 });
 
 const wellKnown = (body: unknown, ok = true) =>

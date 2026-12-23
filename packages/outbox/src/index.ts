@@ -7,6 +7,7 @@ export {
   backoffMs,
   BASE_BACKOFF_MS,
   createOutbox,
+  IDENTITY_CHANGED,
   MAX_BACKOFF_MS,
   NOT_ENCRYPTED,
 } from "./outbox";

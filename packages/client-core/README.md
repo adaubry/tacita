@@ -67,10 +67,12 @@ await session.logout(); // révocation + wipe complet
   compte d'un correspondant est entièrement compromis — ses secrets cross-signing
   avec — l'attaquant peut signer un appareil à lui, et ses signatures deviennent
   menteuses. Épingler l'identité par vérification interactive (SAS/QR) est la parade ;
-  elle est hors V1, spec dédiée post-V1. En attendant, une **réinitialisation
-  d'identité** d'un correspondant fait lever le chiffrement : l'UI doit
-  exiger une confirmation explicite avant tout nouvel envoi vers lui, pas un
-  avertissement ignorable.
+  elle est hors V1, spec dédiée post-V1. En attendant, `identitesChangees(roomId)`
+  rend les membres dont l'identité a changé sans être confirmée, et **c'est nous qui
+  bloquons l'envoi** : le SDK ne le fait que pour un utilisateur vérifié. La file
+  d'envoi, les modifications et les clés d'appel la consultent ; l'UI exige une
+  confirmation explicite. Limite : un changement que `/sync` n'a pas encore annoncé au
+  moment de l'envoi n'est vu qu'au message suivant.
   Corollaire : l'override par salon (`Room.setBlacklistUnverifiedDevices`) n'a plus
   d'emprise — le SDK documente `globalBlacklistUnverifiedDevices` comme *ignoré* dans
   ce mode. L'ancienne rédaction verrouillait ce drapeau ; elle exigeait des appareils

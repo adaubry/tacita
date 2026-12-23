@@ -192,6 +192,7 @@ export function fakeSession(options: FakeRoomOptions = {}) {
     // le prédicat **dérive** du crypto comme dans la vraie Session, au
     // lieu de rendre `true` en dur : les tests qui simulent un salon non chiffré le
     // font en pilotant le crypto, et c'est ce couplage-là qu'ils doivent exercer.
+    identitesChangees: vi.fn(async (_roomId: string): Promise<string[]> => []),
     isEncrypted: vi.fn(async (roomId: string) => {
       try {
         return (await client.getCrypto()?.isEncryptionEnabledInRoom(roomId)) ?? false;

@@ -173,12 +173,32 @@ describe("clés Megolm partagées avec les seuls appareils signés", () => {
   });
 
   it("est un prédicat : il ne lève jamais, et le repli n'affaiblit rien", async () => {
-    // Repli permissif assumé : la protection vient du mode d'isolation, qui fait lever
-    // le chiffrement à l'envoi si l'identité a changé. Replier sur `true` bloquerait
-    // tout envoi à la moindre panne passagère du crypto, pour un gain nul.
+    // Il ne sert qu'à l'affichage : la garde d'envoi est `identitesChangees`, qui lève.
     crypto.getUserVerificationStatus.mockRejectedValue(new Error("crypto pas prête"));
     const session = await initSession(config);
     await expect(session.identityResetOf("@bob:tacita.test")).resolves.toBe(false);
+  });
+
+  it("identitesChangees nomme les membres à confirmer, sans nous ni les partis", async () => {
+    const session = await initSession(config);
+    const membre = (userId: string, membership: string) => ({ userId, membership });
+    session.client.getUserId = () => "@moi:tacita.test";
+    session.client.getRoom = (() => ({
+      getMembers: () => [
+        membre("@moi:tacita.test", "join"),
+        membre("@bob:tacita.test", "join"),
+        membre("@ana:tacita.test", "invite"),
+        membre("@parti:tacita.test", "leave"),
+      ],
+    })) as never;
+    crypto.getUserVerificationStatus.mockResolvedValue({ needsUserApproval: true });
+    await expect(session.identitesChangees("!s")).resolves.toEqual([
+      "@bob:tacita.test",
+      "@ana:tacita.test",
+    ]);
+
+    crypto.getUserVerificationStatus.mockRejectedValue(new Error("crypto pas prête"));
+    await expect(session.identitesChangees("!s")).rejects.toThrow();
   });
 
   it("confirmIdentityOf épingle la nouvelle identité : l'envoi peut repartir", async () => {
