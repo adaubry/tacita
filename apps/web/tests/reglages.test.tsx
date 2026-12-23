@@ -134,6 +134,7 @@ const rendreAvecSession = (noeud: React.ReactNode) =>
 /** Une session prête, réduite à ce que les écrans de M-H en lisent. */
 const session = () =>
   asSession({
+      registerWipe: () => {},
     client: {
       getUserId: () => "@bob:t",
       getUser: () => ({ displayName: "bob" }),
@@ -731,6 +732,7 @@ describe("voir ses appareils, et pouvoir en fermer un", () => {
       revoquer,
       appareils,
       session: asSession({
+      registerWipe: () => {},
         client: { getUserId: () => "@bob:t", on: vi.fn(), off: vi.fn() },
         appareils,
         revoquerAppareils: revoquer,

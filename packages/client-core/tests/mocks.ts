@@ -207,7 +207,7 @@ function makeClient(crypto: CryptoMock) {
      */
     scrollback: vi.fn(async (room: unknown, _limit?: number) => room),
     logout: vi.fn(async (_stop?: boolean) => ({})),
-    clearStores: vi.fn(async () => {}),
+    clearStores: vi.fn(async (_args?: { cryptoDatabasePrefix?: string }) => {}),
   };
 }
 

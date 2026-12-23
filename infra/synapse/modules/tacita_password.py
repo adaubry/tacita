@@ -254,7 +254,10 @@ def _valide(description: Any) -> dict[str, Any] | None:
         return None
     if not isinstance(description.get("iv"), str) or not isinstance(description.get("mac"), str):
         return None
-    return dict(description)
+    # Les trois champs que la vérification lit, et eux seuls. Une clé dérivée d'un mot de
+    # passe porte aussi `passphrase`, un dictionnaire immuable que `json` refuse d'écrire :
+    # le garder faisait échouer l'épinglage, donc toute création de compte.
+    return {champ: description[champ] for champ in ("algorithm", "iv", "mac")}
 
 
 async def _epingle(api: ModuleApi, user_id: str) -> dict[str, Any] | None:

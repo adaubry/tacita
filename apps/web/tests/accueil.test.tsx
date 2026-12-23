@@ -529,6 +529,7 @@ beforeEach(() => {
   listees.mockReturnValue([]);
   demandes.mockReturnValue([]);
   restoreSession.mockResolvedValue(asSession({
+      registerWipe: () => {},
       client: { getUserId: () => "@moi:tacita.test", on: vi.fn(), off: vi.fn() },
       recoveryState: async () => "prete" as const,
     }));

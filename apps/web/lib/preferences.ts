@@ -198,6 +198,27 @@ export const [lireGarderClavier, ecrireGarderClavier] = drapeau("garder-clavier"
  */
 const cleFond = (roomId: string) => `fond-ecran:${roomId}`;
 
+/**
+ * Les recherches récentes et les fonds d'écran disent à qui l'on parle : ils partent à la
+ * déconnexion. Le thème et les réglages de l'appareil restent.
+ */
+export async function viderDonneesPersonnelles(indexedDB: IDBFactory): Promise<void> {
+  const connexion = await ouvrir(indexedDB, BASE, STORE);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = connexion.transaction(STORE, "readwrite");
+      const store = transaction.objectStore(STORE);
+      store.delete("recherches-recentes");
+      store.delete(IDBKeyRange.bound("fond-ecran:", "fond-ecran:\uffff"));
+      transaction.oncomplete = () => resolve();
+      transaction.onabort = transaction.onerror = () =>
+        reject(transaction.error ?? new Error("transaction IndexedDB avortée"));
+    });
+  } finally {
+    connexion.close();
+  }
+}
+
 interface FondEnregistre {
   octets: ArrayBuffer;
   type: string;

@@ -100,10 +100,10 @@ describe("le cache ne voit que du chiffré, et ne dispense d'aucune vérificatio
     // demi-gigaoctet de chiffré survit à la déconnexion ; sans la lecture, le cache est
     // rempli et jamais interrogé (règle 7).
     const cablage = readFileSync(
-      new URL("../../../apps/web/components/media/useMediaActions.ts", import.meta.url),
+      new URL("../../../apps/web/lib/effacement.ts", import.meta.url),
       "utf-8",
     );
-    expect(cablage).toContain('session.registerWipe("media-cache", () => cache.vider())');
+    expect(cablage).toContain("\"tacita-media-cache\"");
 
     const pipeline = readFileSync(new URL("../src/index.ts", import.meta.url), "utf-8");
     expect(pipeline).toContain("const enCache = await env.cache?.lire(url)");

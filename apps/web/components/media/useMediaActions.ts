@@ -77,7 +77,6 @@ export function useMediaActions(session: Session | null) {
         }
         ouvert = cache;
         env.cache = cache;
-        session.registerWipe("media-cache", () => cache.vider());
       })
       .catch(() => {
         // Un cache qui ne s'ouvre pas — quota, mode privé — n'est pas une panne : on

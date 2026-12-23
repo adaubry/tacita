@@ -38,3 +38,6 @@ DECISIONS.md
 PRODUCT.md
 .claude/
 .impeccable/
+
+# Traces des tests navigateur
+test-results/
