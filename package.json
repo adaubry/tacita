@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "prepare": "husky",
     "smoke": "node --env-file=infra/.env node_modules/vitest/vitest.mjs run --config infra/smoke/vitest.config.ts",
+    "navigateur": "pnpm --filter infra exec playwright test -c navigateur/playwright.config.ts",
     "admin": "node --disable-warning=ExperimentalWarning --experimental-strip-types apps/admin/src/index.ts"
   },
   "devDependencies": {
