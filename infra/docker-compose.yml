@@ -125,7 +125,7 @@ services:
   # seul point d'entrée TLS ; routes /_matrix, /livekit/jwt, /livekit/sfu
   # (backends /livekit/* provisionnés par `infra/rtc`, absents tant qu'elle n'est pas déployée).
   proxy:
-    image: nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 # nginx:1.27-alpine
+    image: nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce # nginx:1.30.9-alpine
     restart: unless-stopped
     depends_on:
       - synapse
