@@ -80,10 +80,10 @@ ignorés par git : chaque environnement garde le sien, le dépôt ne porte que l
 
 | Service | Version | Digest |
 |---|---|---|
-| Synapse | v1.164.1 (2026-10-28) | `sha256:fa4aa980…` |
+| Synapse | v1.167.1 (2026-12-17) | `sha256:7349ce71…` |
 | PostgreSQL | 16 | `sha256:33f923b0…` |
 | Keycloak | 26.7.0 | `sha256:0f198be2…` |
-| nginx | 1.27-alpine | `sha256:65645c7b…` |
+| nginx | 1.30.9-alpine | `sha256:83cc137b…` |
 | Garage | v2.5.0 (2026-10-24) | `sha256:677e5b75…` |
 | push-gateway (base Node) | 22-alpine (2026-08-03) | `sha256:c610fcdf…` |
 

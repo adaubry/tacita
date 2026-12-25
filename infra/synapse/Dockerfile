@@ -1,5 +1,5 @@
-# matrixdotorg/synapse:v1.164.1 (2026-10-28), digest épinglé
-FROM matrixdotorg/synapse@sha256:fa4aa980f279bcf26d4e7ecc2a2c9a701c73f2ebe8841da9bdcf3b2fdf693d75
+# matrixdotorg/synapse:v1.167.1 (2026-12-17), digest épinglé
+FROM matrixdotorg/synapse@sha256:7349ce7195d8154b9aa1ba683cbae695d94b8eae172819bd3b372b94f2eb0550
 
 # gettext-base -> envsubst, pour rendre homeserver.yaml.tmpl avec les secrets du .env
 # synapse-s3-storage-provider non inclus dans l'image officielle

@@ -1,4 +1,4 @@
-# Config Synapse v1.164.1 (montée depuis v1.155.0 ; les comportements « vérifiés en v1.155.0 » ci-dessous ont été relus dans le source de v1.164.1).
+# Config Synapse v1.167.1 (montée depuis v1.155.0 ; les comportements « vérifiés en v1.155.0 » ci-dessous ont été relus dans le source de v1.164.1, puis le démarrage et les parcours éprouvés en v1.167.1).
 # (doc de référence : element-hq.github.io/synapse/v1.164/usage/configuration/config_documentation.html)
 # avant tout override ci-dessous — voir infra/README.md.
 
@@ -52,6 +52,10 @@ database:
     port: 5432
     cp_min: 5
     cp_max: 10
+
+# un profil se lit avec un compte, jamais en visiteur. L'app et `invite-tokens` envoient
+# déjà le jeton de l'appelant.
+require_auth_for_profile_requests: true
 
 # application fermée, jamais fédérée.
 federation_domain_whitelist: []
