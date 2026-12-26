@@ -16,6 +16,7 @@ import { MembresGroupe } from "../components/settings/MembresGroupe";
 import { NotificationsSalon } from "../components/settings/NotificationsSalon";
 import { OptionsConversation } from "../components/settings/OptionsConversation";
 import { Appareils } from "../components/settings/Appareils";
+import { MotDePasse } from "../components/settings/MotDePasse";
 import { Reglages } from "../components/settings/Reglages";
 import { ThemeConversation } from "../components/settings/ThemeConversation";
 import { brancherModeMasque } from "../lib/mode-masque";
@@ -31,10 +32,12 @@ vi.mock("next/navigation", () => ({
 }));
 
 const restoreSession = vi.fn<() => Promise<Session | null>>();
+const changerMotDePasse = vi.fn<typeof import("@tacita/client-core").changerMotDePasse>();
 vi.mock("@tacita/client-core", async (original) => ({
   ...(await original<typeof import("@tacita/client-core")>()),
   initSession: vi.fn(),
   restoreSession: () => restoreSession(),
+  changerMotDePasse: (...args: Parameters<typeof changerMotDePasse>) => changerMotDePasse(...args),
 }));
 
 /** Les paquets 04–10 sont mockés à leurs interfaces. */
@@ -717,7 +720,7 @@ describe("le sas d'un groupe suit ses liens, et se referme", () => {
 describe("voir ses appareils, et pouvoir en fermer un", () => {
   /*
    * **Ce que l'audit a nommé** : les jetons de ce déploiement n'expirent
-   * pas, le changement de mot de passe ne déconnecte personne et la clé ouvre une
+   * pas, le changement de mot de passe ne déconnectait personne et la clé ouvre une
    * session à elle seule. Sans cet écran, une fuite n'avait aucune réponse — et un
    * produit qui promet la confidentialité doit offrir le geste de la reprendre.
    */
@@ -799,5 +802,44 @@ describe("voir ses appareils, et pouvoir en fermer un", () => {
     rendreAvecSession(<Reglages />);
     await waitFor(() => expect(screen.getByText("Appareils")).toBeTruthy());
     expect(screen.getByText("Voir et déconnecter vos sessions")).toBeTruthy();
+  });
+});
+
+describe("changer son mot de passe ferme les autres accès, sauf avis contraire", () => {
+  const changer = async (avant?: () => void) => {
+    render(<MotDePasse session={asSession({} as never)} />);
+    for (const [champ, value] of [
+      ["Clé de récupération", "EsTb ABCD"],
+      ["Nouveau mot de passe", "une-phrase-assez-longue"],
+      ["Confirmez le mot de passe", "une-phrase-assez-longue"],
+    ] as const) {
+      fireEvent.change(screen.getByLabelText(champ), { target: { value } });
+    }
+    avant?.();
+    fireEvent.click(screen.getByRole("button", { name: "Changer le mot de passe" }));
+    await waitFor(() => expect(screen.getByText("Mot de passe changé")).toBeTruthy());
+  };
+  const demande = () => changerMotDePasse.mock.lastCall![1].deconnecterAutres;
+
+  it("la déconnexion est cochée d'avance, et annoncée une fois confirmée", async () => {
+    changerMotDePasse.mockResolvedValue({ autresDeconnectes: true });
+    await changer();
+    expect(demande()).toBe(true);
+    expect(screen.getByText(/Vos autres appareils sont déconnectés/)).toBeTruthy();
+  });
+
+  it("on peut les garder connectés", async () => {
+    changerMotDePasse.mockResolvedValue({ autresDeconnectes: false });
+    await changer(() => fireEvent.click(screen.getByLabelText(/Déconnecter mes autres appareils/)));
+    expect(demande()).toBe(false);
+    expect(screen.getByText(/Vos autres appareils restent connectés/)).toBeTruthy();
+  });
+
+  it("un serveur qui ne confirme pas n'est pas annoncé comme fait", async () => {
+    // Le cas réel : l'app est à jour, le module Synapse pas encore redémarré.
+    changerMotDePasse.mockResolvedValue({ autresDeconnectes: false });
+    await changer();
+    expect(screen.getByText(/n'a pas confirmé la déconnexion/)).toBeTruthy();
+    expect(screen.queryByText(/sont déconnectés/)).toBeNull();
   });
 });

@@ -86,6 +86,16 @@ describe("D-12 — le chemin de remplacement existe, des deux côtés", () => {
   });
 });
 
+describe("déconnecter les autres appareils en changeant de mot de passe", () => {
+  it("le client et le module parlent du même champ, dans les deux sens", () => {
+    // Un renommage d'un seul côté laisserait les autres sessions ouvertes sans une erreur.
+    expect(clientCore).toContain("logout_devices: options.deconnecterAutres");
+    expect(module).toContain('corps.get("logout_devices") is True');
+    expect(module).toContain('{"logged_out_devices": deconnecter}');
+    expect(clientCore).toContain("reponse.logged_out_devices === true");
+  });
+});
+
 describe("D-12 — la clé est vérifiée par le serveur, pas seulement par l'écran", () => {
   it("le module refuse sans descripteur de clé, plutôt que de laisser passer", () => {
     // Un compte sans clé de récupération n'a rien à opposer : laisser passer ferait du

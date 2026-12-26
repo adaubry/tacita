@@ -5,6 +5,7 @@ import { encodeRecoveryKey } from "matrix-js-sdk/lib/crypto-api";
 
 import { resetSdk, type ClientMock, type CryptoMock } from "./mocks";
 import {
+  changerMotDePasse,
   connexionParCle,
   creerCompte,
   initSession,
@@ -651,5 +652,25 @@ describe("voir ses appareils, et pouvoir les déconnecter", () => {
     const session = await initSession(config);
     await session.revoquerAppareils([]);
     expect(client.deleteMultipleDevices).not.toHaveBeenCalled();
+  });
+});
+
+describe("changer son mot de passe, et le sort des autres appareils", () => {
+  const changer = async (deconnecterAutres: boolean) =>
+    changerMotDePasse(await initSession(config), {
+      cleRecuperation: CLE,
+      nouveau: "une-phrase-assez-longue",
+      deconnecterAutres,
+    });
+
+  it.each([true, false])("transmet le choix (%s) et rend la réponse du serveur", async (choix) => {
+    client.http.requestOtherUrl.mockResolvedValue({ logged_out_devices: choix });
+    await expect(changer(choix)).resolves.toEqual({ autresDeconnectes: choix });
+    expect(client.http.requestOtherUrl.mock.lastCall![2]).toMatchObject({ logout_devices: choix });
+  });
+
+  it("un module qui ignore le champ ne vaut pas confirmation", async () => {
+    client.http.requestOtherUrl.mockResolvedValue({});
+    await expect(changer(true)).resolves.toEqual({ autresDeconnectes: false });
   });
 });

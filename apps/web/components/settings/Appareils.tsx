@@ -21,8 +21,7 @@ import { Skeleton } from "../foundation/Skeleton";
  *
  * Il n'existait rien de tel, et l'audit a dit ce que ça voulait dire mis
  * bout à bout : les jetons d'accès de ce déploiement n'expirent jamais, le changement de
- * mot de passe ne déconnecte volontairement personne (pour ne pas faire perdre son
- * historique déchiffré à chaque appareil), et la clé de récupération ouvre une session à
+ * mot de passe ne déconnectait personne (il le propose depuis), et la clé de récupération ouvre une session à
  * elle seule. Un jeton qui fuit restait donc valable pour toujours, sans que son
  * propriétaire puisse ni le voir ni le révoquer. **Après une compromission, il n'y avait
  * rien à faire** — et un produit qui garde une promesse de confidentialité doit au
@@ -228,7 +227,7 @@ export function Appareils({ session }: { session: Session }) {
         <Banner
           status="info"
           title={`${autres.length} autre${autres.length > 1 ? "s" : ""} session${autres.length > 1 ? "s" : ""} ouverte${autres.length > 1 ? "s" : ""}`}
-          description="Un mot de passe changé ne les ferme pas : elles gardent leur accès jusqu'à ce que vous les déconnectiez."
+          description="Elles gardent leur accès tant que vous ne les déconnectez pas, ici ou en changeant votre mot de passe."
         />
       ) : (
         <Text type="supporting" color="secondary">

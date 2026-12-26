@@ -7,7 +7,7 @@ import {
 } from "@tacita/client-core";
 import { useState } from "react";
 
-import { Banner, Button, Text, TextInput, VStack } from "../foundation/primitives";
+import { Banner, Button, Switch, Text, TextInput, VStack } from "../foundation/primitives";
 
 /**
  * **changer son mot de passe, la clé de récupération à l'appui.**
@@ -35,6 +35,16 @@ const MESSAGES: Record<Echec, string> = {
   reseau: "Le serveur n'a pas répondu. Réessayez.",
 };
 
+/** Ce qu'il est advenu des autres appareils, d'après la réponse du serveur. */
+type Issue = "deconnectes" | "conserves" | "non-confirme";
+
+const SUITES: Record<Issue, string> = {
+  deconnectes: "Vos autres appareils sont déconnectés.",
+  conserves: "Vos autres appareils restent connectés.",
+  "non-confirme":
+    "Mais le serveur n'a pas confirmé la déconnexion de vos autres appareils. Déconnectez-les depuis « Appareils ».",
+};
+
 /**
  * La même longueur minimale que le module Synapse et que l'écran de création — le nombre
  * vient du paquet, il ne se recopie pas. Un garde d'écran n'en est pas un : celui qui
@@ -47,7 +57,9 @@ export function MotDePasse({ session }: { session: Session }) {
   const [nouveau, setNouveau] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [echec, setEchec] = useState<Echec>();
-  const [fait, setFait] = useState(false);
+  /** Coché d'avance : qui change son mot de passe veut le plus souvent fermer les accès ouverts. */
+  const [deconnecter, setDeconnecter] = useState(true);
+  const [fait, setFait] = useState<Issue>();
   const [enCours, setEnCours] = useState(false);
 
   const complet = cle.trim() !== "" && nouveau !== "" && confirmation !== "";
@@ -60,13 +72,17 @@ export function MotDePasse({ session }: { session: Session }) {
     setEnCours(true);
     setEchec(undefined);
     try {
-      await changerMotDePasse(session, { cleRecuperation: cle.trim(), nouveau });
+      const { autresDeconnectes } = await changerMotDePasse(session, {
+        cleRecuperation: cle.trim(),
+        nouveau,
+        deconnecterAutres: deconnecter,
+      });
       // La clé quitte l'état dès que l'appel aboutit : elle n'a plus de raison d'être en
       // mémoire, et l'écran reste monté tant qu'on ne quitte pas les réglages.
       setCle("");
       setNouveau("");
       setConfirmation("");
-      setFait(true);
+      setFait(autresDeconnectes ? "deconnectes" : deconnecter ? "non-confirme" : "conserves");
     } catch (erreur) {
       /*
        * Deux cas seulement, et la différence compte : une clé refusée se corrige en la
@@ -84,7 +100,7 @@ export function MotDePasse({ session }: { session: Session }) {
     return (
       <VStack gap={5}>
         <Banner
-          status="success"
+          status={fait === "non-confirme" ? "warning" : "success"}
           title="Mot de passe changé"
           /*
            * **le trou nommé, dit là où il se produit.** La clé de récupération est
@@ -93,9 +109,9 @@ export function MotDePasse({ session }: { session: Session }) {
            * enfermé dehors — la clé écrite quelque part ouvre toujours —, mais le taire
            * ferait de « votre mot de passe suffit » une promesse à moitié tenue.
            */
-          description="Vos autres appareils restent connectés. Gardez votre clé de récupération : après ce changement, une connexion sur un nouvel appareil vous la demandera une fois."
+          description={`${SUITES[fait]} Gardez votre clé de récupération : après ce changement, une connexion sur un nouvel appareil vous la demandera une fois.`}
         />
-        <Button label="Changer à nouveau" variant="ghost" onClick={() => setFait(false)} />
+        <Button label="Changer à nouveau" variant="ghost" onClick={() => setFait(undefined)} />
       </VStack>
     );
   }
@@ -161,6 +177,13 @@ export function MotDePasse({ session }: { session: Session }) {
           status={
             echec === "differents" ? { type: "error", message: MESSAGES.differents } : undefined
           }
+        />
+
+        <Switch
+          label="Déconnecter mes autres appareils"
+          description="Chacun redemandera votre nouveau mot de passe et votre clé de récupération. Celui-ci reste connecté."
+          value={deconnecter}
+          onChange={setDeconnecter}
         />
 
         {echec === "reseau" && (

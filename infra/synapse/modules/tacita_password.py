@@ -161,14 +161,17 @@ class _Ressource(DirectServeJsonResource):
 
         auth_handler = self._api._auth_handler
         empreinte = await auth_handler.hash(nouveau)
-        # `logout_devices=False` : le changement de mot de passe n'est pas une réponse à une
-        # compromission ici — il est gardé par la clé, que seul le titulaire a. Déconnecter
-        # tous les appareils ferait perdre l'historique déchiffré de chacun,
-        # pour un gain nul. La déconnexion reste un geste explicite.
+        # Déconnecter les autres appareils est un choix de la personne, que l'écran coche
+        # par défaut. `is True` : une app d'avant ce champ n'annonce aucune déconnexion, on
+        # ne lui en impose pas une. L'appareil appelant est épargné par Synapse, qui le lit
+        # dans `requester`.
+        deconnecter = corps.get("logout_devices") is True
         await self._api._hs.get_set_password_handler().set_password(
-            user_id, empreinte, False, requester
+            user_id, empreinte, deconnecter, requester
         )
-        respond_with_json(request, 200, {}, send_cors=True)
+        # Dit ce qui a été fait, pas ce qui a été demandé : un module d'avant ce champ rend
+        # `{}`, et l'écran n'annonce alors aucune déconnexion.
+        respond_with_json(request, 200, {"logged_out_devices": deconnecter}, send_cors=True)
 
 
 async def _descripteur(api: ModuleApi, user_id: str) -> dict[str, Any] | None:

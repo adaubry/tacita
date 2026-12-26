@@ -8,6 +8,7 @@
 | `clair.navigateur.ts` | texte, modification et fichier ne partent jamais en clair |
 | `deconnexion.navigateur.ts` | la déconnexion efface clés, messages, notes et contacts |
 | `identite.navigateur.ts` | un changement d'identité bloque l'envoi jusqu'à confirmation |
+| `motdepasse.navigateur.ts` | changer son mot de passe déconnecte les autres appareils |
 
 ## Lancer
 

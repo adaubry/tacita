@@ -1451,13 +1451,17 @@ async function premiereReponse(
  * assumée du fait que le garde soit opposable à tout client, et non une règle de notre
  * seule interface.
  *
+ * `deconnecterAutres` ferme toutes les autres sessions dans le même appel, sans redemander
+ * le mot de passe. Rend **ce que le serveur confirme**, pas ce qu'on a demandé : un module
+ * pas encore redémarré ignore le champ, et l'annoncer fait serait faux.
+ *
  * Lève `Error("clé de récupération incorrecte")` — même message que `unlockRecovery`, même
  * cause — ou remonte l'erreur du serveur telle quelle pour tout le reste.
  */
 export async function changerMotDePasse(
   session: Session,
-  options: { cleRecuperation: string; nouveau: string },
-): Promise<void> {
+  options: { cleRecuperation: string; nouveau: string; deconnecterAutres: boolean },
+): Promise<{ autresDeconnectes: boolean }> {
   const client = session.client;
 
   // Même normalisation que `unlockRecovery` : `decodeRecoveryKey` ne retire que les
@@ -1473,16 +1477,17 @@ export async function changerMotDePasse(
     throw new Error("clé de récupération incorrecte");
   }
 
-  const reponse = await client.http.requestOtherUrl(
+  const reponse = await client.http.requestOtherUrl<{ logged_out_devices?: unknown }>(
     Method.Post,
     new URL("/_synapse/client/tacita/password", client.baseUrl).toString(),
     {
       recovery_key: encodeBase64(privateKey),
       new_password: options.nouveau,
+      logout_devices: options.deconnecterAutres,
     },
     { headers: { Authorization: `Bearer ${client.getAccessToken() ?? ""}` } },
   );
-  void reponse;
+  return { autresDeconnectes: reponse.logged_out_devices === true };
 }
 
 /** Base64 standard, padding compris : c'est ce que `b64decode(validate=True)` attend. */
